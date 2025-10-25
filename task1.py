@@ -95,7 +95,7 @@ class Database:
 
     def get_book_by_id(self, book_id: int) -> Optional[Book]:
         """Find a book by ID"""
-        for book in db._books:
+        for book in self._books:
             if book.id == book_id:
                 return book
         # TODO: Implement lookup by ID
@@ -103,65 +103,65 @@ class Database:
 
     def update_book(self, book_id: int, updates: dict) -> Optional[Book]:
         """Update book details by ID"""
-        for book in db._books:
-            if book.id == book_id:
-                book.append(updates)
-            return book
         #for book in self._books:
-            #if book_id in book:
-                
+            #if book.id == book_id:
+                #for key, value in updates.items():
+                    #book[key] = value
+                #return book
+        
         # TODO: Implement update
-        #pass
+        pass
 
     def delete_book(self, book_id: int) -> bool:
         """Delete a book by ID"""
-        for book in db._books:
+        for book in self._books:
             if book.id == book_id:
-                del book
-            return True
+                self._books.remove(book)
+                return True
+        return False
         # TODO: Implement delete
         
 
     def get_books_by_category(self, category: BookCategory) -> List[Book]:
         """Retrieve all books in a given category"""
         matching_category = []
-        for book in db._books:
+        for book in self._books:
             if book.category == category:
                 matching_category.append(book)
-            return matching_category
+        return matching_category
     
         # TODO: Implement category filter
         pass
 
     def get_author_summary(self) -> List[AuthorSummary]:
         """Return count of books per author"""
+        summary_dict = {}
+        for book in self._books:
+            if book.author in summary_dict:
+                summary_dict[book.author] += 1
+            else:
+                summary_dict[book.author] = 1
+    
         summary = []
-        count = 0
-        for book in db._books:
-            if book.author == author:
-                count += 1
-                my_summary = AuthorSummary(
-                    author = book.author,
-                    book_count = count
-                )
-                summary.append(my_summary)
-            return summary
+        for author, count in summary_dict.items():
+            summary.append(AuthorSummary(author=author, book_count=count))
+        return summary
         # TODO: Implement author summary
         
 
     def get_category_summary(self) -> List[CategorySummary]:
         """Return count of books per category"""
+        summary_dict = {}
+        for book in self._books:
+            if book.category in summary_dict:
+                summary_dict[book.category] += 1
+            else:
+                summary_dict[book.category] = 1
+
         cat_summary = []
-        count = 0
-        for book in db._books:
-            if book.category == category:
-                count += 1
-                my_category = CategorySummary(
-                    category = book.category,
-                    book_count = count
-                )
-                cat_summary.append(my_category)
-            return cat_summary
+        for category, count in summary_dict.items():
+            cat_summary.append(CategorySummary(category=category, book_count=count))
+        return cat_summary
         # TODO: Implement category summary
         
 
@@ -182,7 +182,7 @@ db = Database()  # in-memory database instance
 def create_book(book: BookCreate):
     """Add a new book"""
     new_book = db.add_book(book)
-    db.generate_id()
+    #db.generate_id()
 
     return {
         "success": True,
@@ -198,24 +198,27 @@ def list_books(category: Optional[BookCategory] = None) -> List[Book]:
     """List all books or filter by category"""
     if category:
         return db.get_books_by_category(category)
+    return db.get_all_books()
     # TODO: Return db.get_all_books or db.get_books_by_category
     
 
 @app.get("/books/{book_id}")
 def get_book(book_id: int):
-    if book_id:
-        return db.get_book_by_id(book_id)
     """Retrieve a book by ID"""
+    book = db.get_book_by_id(book_id)
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    return book
     # TODO: Return db.get_book_by_id or raise 404
     
 
 @app.put("/books/{book_id}")
 def update_book(book_id: int, updates: BookCreate):
     """Update a book by ID"""
-    if book_id:
-        return db.update_book(book_id, updates)
+    #if book_id:
+        #db.update_book(book_id, updates)
     # TODO: Call db.update_book and return updated book
-    
+    pass
 
 @app.delete("/books/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_book(book_id: int):
