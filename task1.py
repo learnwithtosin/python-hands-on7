@@ -103,14 +103,18 @@ class Database:
 
     def update_book(self, book_id: int, updates: dict) -> Optional[Book]:
         """Update book details by ID"""
-        #for book in self._books:
-            #if book.id == book_id:
-                #for key, value in updates.items():
-                    #book[key] = value
-                #return book
+        for book in self._books:
+            if book.id == book_id:
+                if updates.title:
+                    book.title = updates.title
+                if updates.author:
+                    book.author = updates.author
+                if updates.category:
+                    book.category = updates.category
+                print(book)
+                return book
         
         # TODO: Implement update
-        pass
 
     def delete_book(self, book_id: int) -> bool:
         """Delete a book by ID"""
@@ -199,6 +203,7 @@ def list_books(category: Optional[BookCategory] = None) -> List[Book]:
     if category:
         return db.get_books_by_category(category)
     return db.get_all_books()
+
     # TODO: Return db.get_all_books or db.get_books_by_category
     
 
@@ -207,7 +212,7 @@ def get_book(book_id: int):
     """Retrieve a book by ID"""
     book = db.get_book_by_id(book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code= status.HHTP_404_NOT_FOUND, detail="Book not found")
     return book
     # TODO: Return db.get_book_by_id or raise 404
     
@@ -215,15 +220,28 @@ def get_book(book_id: int):
 @app.put("/books/{book_id}")
 def update_book(book_id: int, updates: BookCreate):
     """Update a book by ID"""
-    #if book_id:
-        #db.update_book(book_id, updates)
+    if book_id:
+        updated_book = db.update_book(book_id, updates)
+        #print(f"=========== {updated_book}")
+        return updated_book
+    else:
+        raise HTTPException(
+                status_code = status.HTTP_404_NOT_FOUND,
+                detail = "Book with ID not found"
+                )
     # TODO: Call db.update_book and return updated book
-    pass
+    
 
 @app.delete("/books/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_book(book_id: int):
     """Delete a book by ID"""
-    return db.delete_book(book_id)
+    if book_id:
+        return db.delete_book(book_id)
+    else:
+        raise HTTPException(
+                status_code = status.HTTP_204_NO_CONTENT,
+                detail = "Book with ID not found"
+                )
     # TODO: Call db.delete_book or raise 404
     
 
